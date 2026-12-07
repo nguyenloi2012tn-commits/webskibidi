@@ -99,7 +99,7 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
     <p class="lead">Viết vài dòng thật lòng cho bất kỳ bạn nào trong lớp. Đến cuối năm, mỗi bạn nhận một tệp gồm tất cả lời nhắn dành riêng cho mình.</p>
   </header>
 
-  <nav class="tabs" id="tabs" role="tablist" hidden>
+  <nav class="tabs" id="tabs" role="tablist">
     <button class="tab" id="tab-write" role="tab" type="button" aria-selected="true">Viết lời nhắn</button>
     <button class="tab" id="tab-admin" role="tab" type="button" aria-selected="false">Quản lý</button>
   </nav>
@@ -164,369 +164,69 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
 (function () {
   "use strict";
   var $ = function (s) { return document.querySelector(s); };
-
-  function h(tag, attrs) {
-    var e = document.createElement(tag);
-    var a = attrs || {};
-    Object.keys(a).forEach(function (k) {
-      var v = a[k];
-      if (k === "class") e.className = v;
-      else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
-      else if (v === true) e.setAttribute(k, "");
-      else if (v !== false && v != null) e.setAttribute(k, v);
+  var clientId = localStorage.getItem('hopthu_client_id');
+  if (!clientId) { clientId = 'u-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2); localStorage.setItem('hopthu_client_id', clientId); }
+  var roster = [], myMsgs = [], allMsgs = [], adminPassword = '', selected = null, sending = false;
+  function toast(msg) { var t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(function(){t.hidden=true;},3500); }
+  function notice(msg) { var n=$('#notice'); n.textContent=msg||''; n.hidden=!msg; }
+  // GitHub Pages là website tĩnh, vì vậy gọi Google Apps Script qua JSONP.
+  // Thay URL bên dưới bằng URL triển khai /exec của dự án Apps Script.
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxzrX7bH_06b-TmyIqFrtApvlWmCqkBORvrYyOvvj7__8GFjVb4eYxCgLgoElwPd62k/exec';
+  var requestNo = 0;
+  function runServer(name, args) {
+    return new Promise(function(resolve,reject){
+      var params = args || [];
+      var action, data = {};
+      if (name === 'getInitialData') { action='getInitialData'; data.clientId=params[0] || ''; }
+      else if (name === 'guiLoiNhan') { action='guiLoiNhan'; data.payload=JSON.stringify(params[0] || {}); }
+      else if (name === 'adminGetData') { action='adminGetData'; data.password=params[0] || ''; }
+      else if (name === 'luuDanhSach') { action='luuDanhSach'; data.password=params[0] || ''; data.names=JSON.stringify(params[1] || []); }
+      else if (name === 'xoaLoiNhan') { action='xoaLoiNhan'; data.password=params[0] || ''; data.row=params[1] || ''; }
+      else { reject(new Error('Thao tác không được hỗ trợ.')); return; }
+      var callback='__hopthuJsonp'+(++requestNo)+'_'+Date.now();
+      var script=document.createElement('script');
+      var query=new URLSearchParams({action:action,callback:callback});
+      Object.keys(data).forEach(function(k){query.set(k,data[k]);});
+      var timer=setTimeout(function(){cleanup();reject(new Error('Kết nối máy chủ quá thời gian. Hãy kiểm tra URL triển khai Apps Script.'));},20000);
+      function cleanup(){clearTimeout(timer);delete window[callback];if(script.parentNode)script.parentNode.removeChild(script);}
+      window[callback]=function(result){cleanup();if(result && result.status==='success')resolve(result);else reject(new Error(result && result.message || 'Máy chủ trả về lỗi.'));};
+      script.onerror=function(){cleanup();reject(new Error('Không gọi được Google Apps Script. Hãy kiểm tra quyền truy cập Anyone và URL /exec.'));};
+      script.src=API_URL+'?'+query.toString();
+      document.head.appendChild(script);
     });
-    for (var i = 2; i < arguments.length; i++) {
-      var kid = arguments[i];
-      if (kid == null || kid === false) continue;
-      e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
-    }
-    return e;
   }
-
-  var db = null, user = null, downloads = null;
-  var myId = null, isAdmin = false, canWrite = true;
-  var roster = [], rosterLoaded = false;
-  var myMsgs = {};
-  var allDocs = [], adminLoaded = false;
-  var names = {};
-  var selected = null, pendingDel = null, pendingTimer = null, sending = false;
-
-  function toast(msg) {
-    var t = $("#toast");
-    t.textContent = msg;
-    t.hidden = false;
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(function () { t.hidden = true; }, 3500);
-  }
-  function notice(msg) {
-    var n = $("#notice");
-    if (!msg) { n.hidden = true; return; }
-    n.textContent = msg;
-    n.hidden = false;
-  }
-  function lockForm() {
-    ["to", "text", "sign", "send"].forEach(function (id) { $("#" + id).disabled = true; });
-  }
-  function setTab(t) {
-    var admin = t === "admin";
-    $("#view-write").hidden = admin;
-    $("#view-admin").hidden = !admin;
-    $("#tab-write").setAttribute("aria-selected", String(!admin));
-    $("#tab-admin").setAttribute("aria-selected", String(admin));
-  }
-
-  /* ---------- người nhận ---------- */
+  function fmtTime(v) { var d = v instanceof Date ? v : new Date(v); return isNaN(d) ? '' : d.toLocaleString('vi-VN'); }
+  function setTab(tab) { var admin=tab==='admin'; $('#view-write').hidden=admin; $('#view-admin').hidden=!admin; $('#tab-write').setAttribute('aria-selected',String(!admin)); $('#tab-admin').setAttribute('aria-selected',String(admin)); }
   function renderRecipients() {
-    var sel = $("#to");
-    var keep = sel.value;
-    sel.replaceChildren(h("option", { value: "", disabled: true, selected: true }, "Chọn một bạn trong lớp"));
-    roster.forEach(function (n) { sel.append(h("option", { value: n }, n)); });
-    if (keep && roster.indexOf(keep) >= 0) sel.value = keep;
-    var chips = $("#chips");
-    chips.replaceChildren();
-    roster.forEach(function (n) {
-      var on = sel.value === n;
-      chips.append(h("button", { type: "button", class: "chip" + (on ? " on" : ""), "aria-pressed": String(on), disabled: !db || !canWrite,
-        onclick: function () { sel.value = n; renderRecipients(); } }, n));
-    });
-    var hint = $("#to-hint");
-    if (!rosterLoaded) hint.textContent = "Đang tải danh sách lớp…";
-    else if (!roster.length) hint.textContent = isAdmin
-      ? "Chưa có danh sách lớp. Mở tab Quản lý để nhập tên các bạn."
-      : "Danh sách lớp chưa được nhập. Nhờ người quản lý trang thêm tên các bạn.";
-    else hint.textContent = roster.length + " bạn trong lớp";
+    var sel=$('#to'), keep=sel.value; sel.replaceChildren(new Option('Chọn một bạn trong lớp',''));
+    roster.forEach(function(n){sel.add(new Option(n,n));}); if(roster.indexOf(keep)>=0) sel.value=keep;
+    var chips=$('#chips'); chips.replaceChildren(); roster.forEach(function(n){var b=document.createElement('button'); b.type='button'; b.className='chip'+(sel.value===n?' on':''); b.textContent=n; b.onclick=function(){sel.value=n;renderRecipients();}; chips.append(b);});
+    $('#to-hint').textContent=roster.length?roster.length+' bạn trong lớp':'Danh sách lớp chưa được nhập. Nhờ người quản lý thêm tên các bạn.';
   }
-
-  /* ---------- lời nhắn của tôi / thẻ lời nhắn ---------- */
-  function fmtTime(ts) {
-    var d = new Date(ts);
-    return d.toLocaleDateString("vi-VN") + " lúc " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-  }
-  function msgItem(uid, id, m, showTo, showAuthor) {
-    var key = uid + "/" + id;
-    var pending = pendingDel === key;
-    return h("article", { class: "msg" },
-      showAuthor && h("div", { class: "author" },
-        h("span", null, "Người viết:"), h("strong", null, names[uid] || "Chưa rõ tên"), h("span", { class: "muted" }, "· " + fmtTime(m.ts))),
-      h("div", { class: "msg-meta" },
-        showTo ? h("strong", null, "Gửi " + m.to) : h("span", null, ""),
-        h("span", { class: "muted" }, new Date(m.ts).toLocaleDateString("vi-VN"))),
-      h("p", { class: "msg-text" }, m.text),
-      h("div", { class: "msg-foot" },
-        h("span", { class: "muted" }, "— " + (m.name ? "Ký tên: " + m.name : "Ký ẩn danh")),
-        h("button", { type: "button", class: "btn-link" + (pending ? " danger" : ""), onclick: function () { askDelete(uid, id); } },
-          pending ? "Bấm lần nữa để xoá" : "Xoá")));
-  }
-
   function renderMine() {
-    var box = $("#mine-list");
-    box.replaceChildren();
-    var items = Object.keys(myMsgs).map(function (id) { return [id, myMsgs[id]]; })
-      .filter(function (p) { return p[1] && p[1].text; })
-      .sort(function (a, b) { return b[1].ts - a[1].ts; });
-    $("#mine-count").textContent = items.length;
-    if (!items.length) { box.append(h("p", { class: "muted" }, "Bạn chưa gửi lời nhắn nào.")); return; }
-    items.forEach(function (p) { box.append(msgItem(myId, p[0], p[1], true)); });
+    var box=$('#mine-list'); box.replaceChildren(); var items=myMsgs.slice().sort(function(a,b){return new Date(b.thoiGian)-new Date(a.thoiGian);});
+    $('#mine-count').textContent=items.length;
+    if(!items.length){box.append(document.createTextNode('Bạn chưa gửi lời nhắn nào.'));return;}
+    items.forEach(function(m){var a=document.createElement('article');a.className='msg'; var meta=document.createElement('div');meta.className='msg-meta';var to=document.createElement('strong');to.textContent='Gửi '+m.nguoiNhan;var dt=document.createElement('span');dt.className='muted';dt.textContent=fmtTime(m.thoiGian);meta.append(to,dt);var body=document.createElement('p');body.className='msg-text';body.textContent=m.noiDung;var foot=document.createElement('div');foot.className='msg-foot';foot.textContent='— '+(m.kyTen||'Ẩn danh');a.append(meta,body,foot);box.append(a);});
   }
-
-  async function askDelete(uid, id) {
-    var key = uid + "/" + id;
-    if (pendingDel !== key) {
-      pendingDel = key;
-      clearTimeout(pendingTimer);
-      pendingTimer = setTimeout(function () { pendingDel = null; renderAll(); }, 4000);
-      renderAll();
-      return;
-    }
-    pendingDel = null;
-    clearTimeout(pendingTimer);
-    var src = uid === myId ? myMsgs : (allDocs.filter(function (d) { return d.uid === uid; })[0] || {}).msgs;
-    if (!src) return;
-    var next = Object.assign({}, src);
-    delete next[id];
-    try {
-      await db.doc("entries/" + uid).set({ msgs: next });
-      if (uid === myId) myMsgs = next;
-      toast("Đã xoá.");
-    } catch (e) {
-      toast("Chưa xoá được, thử lại sau một lát.");
-    }
-    renderAll();
+  function adminRender() {
+    $('#roster').value=roster.join('\n'); $('#summary').textContent=allMsgs.length+' lời nhắn đã được gửi.';
+    var people=$('#people');people.replaceChildren();
+    var counts={}; allMsgs.forEach(function(m){counts[m.nguoiNhan]=(counts[m.nguoiNhan]||0)+1;});
+    roster.forEach(function(n){var d=document.createElement('div');d.className='person';var name=document.createElement('span');name.className='pname';name.textContent=n;var count=document.createElement('span');count.className='pcount num';count.textContent=counts[n]||0;var b=document.createElement('button');b.type='button';b.className='btn ghost small';b.textContent='Xem';b.disabled=!counts[n];b.onclick=function(){selected=n;renderDetail();};d.append(name,count,b);people.append(d);});
+    $('#zip').disabled=!allMsgs.length||!window.JSZip; renderDetail();
   }
-
-  /* ---------- gửi ---------- */
-  function updateCount() { $("#counter").textContent = $("#text").value.length + "/800"; }
-  $("#text").addEventListener("input", updateCount);
-  $("#to").addEventListener("change", renderRecipients);
-
-  $("#form").addEventListener("submit", async function (ev) {
-    ev.preventDefault();
-    if (sending || !db || !myId || !canWrite) return;
-    var to = $("#to").value;
-    var text = $("#text").value.trim();
-    var name = $("#sign").value.trim().slice(0, 40);
-    if (!to) { toast("Chọn bạn muốn gửi lời nhắn tới."); return; }
-    if (text.length < 3) { toast("Viết thêm vài chữ nữa nhé."); return; }
-    sending = true;
-    $("#send").disabled = true;
-    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    var entry = {}; entry[id] = { to: to, text: text, name: name, ts: Date.now() };
-    var next = Object.assign({}, myMsgs, entry);
-    try {
-      await db.doc("entries/" + myId).set({ msgs: next });
-      myMsgs = next;
-      $("#text").value = "";
-      updateCount();
-      toast("Đã gửi cho " + to + ".");
-      renderMine();
-    } catch (e) {
-      toast(e && e.code === "invalid_argument"
-        ? "Không gửi được. Có thể bạn đã gửi quá nhiều lời nhắn."
-        : "Chưa gửi được, thử lại sau một lát.");
-    } finally {
-      sending = false;
-      $("#send").disabled = !canWrite;
-    }
-  });
-
-  /* ---------- quản lý ---------- */
-  function collect(name) {
-    var out = [];
-    allDocs.forEach(function (d) {
-      Object.keys(d.msgs).forEach(function (id) {
-        var m = d.msgs[id];
-        if (m && m.to === name) out.push({ uid: d.uid, id: id, m: m });
-      });
-    });
-    out.sort(function (a, b) { return a.m.ts - b.m.ts; });
-    return out;
-  }
-
-  function buildText(name) {
-    var items = collect(name);
-    var year = new Date().getFullYear();
-    var sep = "\n\n────────────────\n\n";
-    return "Gửi " + name + ",\n\nĐây là " + items.length + " lời nhắn các bạn trong lớp viết cho bạn vào cuối năm " + year + "." + sep +
-      items.map(function (it) { return it.m.text + "\n\n— " + (it.m.name || "Một bạn ẩn danh"); }).join(sep) + "\n";
-  }
-
-  function fileNameFor(name) {
-    var slug = name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
-      .replace(/[^A-Za-z0-9 _.-]/g, "").trim().replace(/\s+/g, "-");
-    return "Loi-nhan-" + (slug || "ban") + ".txt";
-  }
-
-  async function saveFile(filename, data) {
-    if (!downloads) { toast("Trình xem này chưa hỗ trợ tải tệp."); return; }
-    try { await downloads.save({ filename: filename, data: data }); }
-    catch (e) {
-      if (e && e.code === "declined") return;
-      toast("Chưa tải được tệp (" + ((e && e.code) || "lỗi") + ").");
-    }
-  }
-
-  function peopleWithCounts() {
-    var counts = {};
-    var total = 0;
-    allDocs.forEach(function (d) {
-      Object.keys(d.msgs).forEach(function (id) {
-        var m = d.msgs[id];
-        if (m && m.to) { counts[m.to] = (counts[m.to] || 0) + 1; total++; }
-      });
-    });
-    var names = roster.slice();
-    var extras = {};
-    Object.keys(counts).forEach(function (n) { if (names.indexOf(n) < 0) { names.push(n); extras[n] = true; } });
-    return { counts: counts, total: total, names: names, extras: extras };
-  }
-
-  function renderAdmin() {
-    if (!isAdmin) return;
-    var wrap = $("#people");
-    wrap.replaceChildren();
-    if (!adminLoaded) {
-      wrap.append(h("p", { class: "muted" }, "Đang tải lời nhắn…"));
-      $("#summary").textContent = "";
-      $("#zip").disabled = true;
-      return;
-    }
-    var info = peopleWithCounts();
-    var withMsgs = info.names.filter(function (n) { return info.counts[n]; });
-    $("#summary").textContent = info.total + " lời nhắn · " + withMsgs.length + "/" + info.names.length + " bạn đã có lời nhắn. Cuối năm, bấm Tải tất cả để nhận một tệp cho mỗi bạn.";
-    $("#zip").disabled = !withMsgs.length || !window.JSZip;
-    if (!info.names.length) { wrap.append(h("p", { class: "muted" }, "Nhập danh sách lớp ở trên để bắt đầu.")); }
-    info.names.forEach(function (name) {
-      var n = info.counts[name] || 0;
-      wrap.append(h("div", { class: "person" },
-        h("span", { class: "pname" }, name + (info.extras[name] ? " (ngoài danh sách)" : "")),
-        h("span", { class: "pcount num" }, n),
-        h("span", { class: "btn-group" },
-          h("button", { type: "button", class: "btn ghost small", disabled: !n, onclick: function () { selected = name; renderDetail(); } }, "Xem"),
-          h("button", { type: "button", class: "btn ghost small", disabled: !n, onclick: function () { saveFile(fileNameFor(name), "﻿" + buildText(name)); } }, "Tải .txt"))));
-    });
-    renderDetail();
-  }
-
-  function renderDetail() {
-    var box = $("#detail");
-    box.replaceChildren();
-    if (!selected) { box.hidden = true; return; }
-    box.hidden = false;
-    var items = collect(selected);
-    box.append(h("h3", null, "Gửi " + selected + " (" + items.length + ")"));
-    if (!items.length) box.append(h("p", { class: "muted" }, "Chưa có lời nhắn nào."));
-    items.forEach(function (it) { box.append(msgItem(it.uid, it.id, it.m, false, true)); });
-  }
-
-  async function loadNames() {
-    if (!user || !isAdmin) return;
-    var ids = allDocs.map(function (d) { return d.uid; }).filter(function (u) { return !(u in names); });
-    if (!ids.length) return;
-    ids.forEach(function (u) { names[u] = ""; });
-    try {
-      var ps = await user.profiles(ids);
-      ids.forEach(function (u) { names[u] = (ps && ps[u] && ps[u].name) || ""; });
-    } catch (e) { /* giữ "Chưa rõ tên" */ }
-    renderAll();
-  }
-  function renderAll() { renderMine(); renderAdmin(); }
-
-  $("#save-roster").addEventListener("click", async function () {
-    var seen = {};
-    var names = $("#roster").value.split("\n").map(function (s) { return s.trim().slice(0, 60); })
-      .filter(function (s) { if (!s || seen[s]) return false; seen[s] = true; return true; });
-    try {
-      await db.doc("config/roster").set({ names: names });
-      toast("Đã lưu " + names.length + " tên.");
-    } catch (e) {
-      toast("Chưa lưu được danh sách, thử lại sau một lát.");
-    }
-  });
-
-  $("#zip").addEventListener("click", async function () {
-    if (!window.JSZip) return;
-    var info = peopleWithCounts();
-    var zip = new JSZip();
-    var used = {};
-    info.names.filter(function (n) { return info.counts[n]; }).forEach(function (name) {
-      var fn = fileNameFor(name);
-      var k = 2;
-      while (used[fn]) { fn = fileNameFor(name).replace(/\.txt$/, "-" + k + ".txt"); k++; }
-      used[fn] = true;
-      zip.file(fn, "﻿" + buildText(name));
-    });
-    try {
-      var blob = await zip.generateAsync({ type: "blob" });
-      await saveFile("Loi-nhan-ca-lop.zip", blob);
-    } catch (e) {
-      toast("Chưa tạo được tệp zip.");
-    }
-  });
-
-  $("#tab-write").addEventListener("click", function () { setTab("write"); });
-  $("#tab-admin").addEventListener("click", function () { setTab("admin"); });
-
-  /* ---------- khởi động ---------- */
-  renderMine();
-  (async function init() {
-    var api = window.claude;
-    if (!api || !api.use) {
-      notice("Trang này cần mở trong Claude để lưu lời nhắn.");
-      lockForm();
-      return;
-    }
-    user = await api.use("user");
-    db = await api.use("db");
-    downloads = await api.use("downloads");
-    if (!db) {
-      notice("Bạn cần đăng nhập Claude để viết và lưu lời nhắn.");
-      lockForm();
-      return;
-    }
-    myId = user ? await user.id() : null;
-    isAdmin = user ? await user.canEdit() : false;
-    var cw = user ? await user.can("data.write") : null;
-    if (cw === false) canWrite = false;
-    if (!myId) canWrite = false;
-    if (!canWrite) {
-      notice("Bạn đang ở chế độ chỉ xem nên chưa viết được. Nhờ chủ trang cấp quyền Contributor (Người đóng góp) cho bạn.");
-      lockForm();
-    }
-    if (isAdmin) $("#tabs").hidden = false;
-
-    setTimeout(function () {
-      if (!rosterLoaded) $("#to-hint").textContent = "Chưa kết nối được. Danh sách có thể chưa mới nhất.";
-    }, 10000);
-
-    db.doc("config/roster").onSnapshot(function (s) {
-      var d = s.exists ? (s.data() || {}) : {};
-      roster = Array.isArray(d.names) ? d.names.filter(function (n) { return typeof n === "string"; }) : [];
-      if (!s.metadata.fromCache) rosterLoaded = true;
-      renderRecipients();
-      if (isAdmin) {
-        var ta = $("#roster");
-        if (document.activeElement !== ta) ta.value = roster.join("\n");
-        renderAdmin();
-      }
-    }, function () { notice("Không tải được danh sách lớp. Tải lại trang để thử lại."); });
-
-    if (isAdmin) {
-      db.collection("entries").onSnapshot(function (snap) {
-        allDocs = snap.docs.map(function (d) { return { uid: d.id, msgs: (d.data() || {}).msgs || {} }; });
-        adminLoaded = true;
-        var mine = allDocs.filter(function (d) { return d.uid === myId; })[0];
-        if (mine) myMsgs = mine.msgs;
-        renderAll();
-        loadNames();
-      }, function () { notice("Không tải được lời nhắn. Tải lại trang để thử lại."); });
-    } else if (myId) {
-      try {
-        var s = await db.doc("entries/" + myId).get();
-        if (s.exists) myMsgs = (s.data() || {}).msgs || {};
-        renderMine();
-      } catch (e) { /* hiển thị danh sách trống */ }
-    }
-  })();
+  function renderDetail(){var box=$('#detail');box.replaceChildren();if(!selected){box.hidden=true;return;}box.hidden=false;var h=document.createElement('h3');h.textContent='Lời nhắn gửi '+selected;box.append(h);allMsgs.filter(function(m){return m.nguoiNhan===selected;}).forEach(function(m){var a=document.createElement('article');a.className='msg';var meta=document.createElement('div');meta.className='msg-meta';meta.textContent=fmtTime(m.thoiGian)+' · '+(m.kyTen||'Ẩn danh');var body=document.createElement('p');body.className='msg-text';body.textContent=m.noiDung;var foot=document.createElement('div');foot.className='msg-foot';foot.textContent='Mã người gửi: '+m.maNguoiGui;var del=document.createElement('button');del.type='button';del.className='btn-link danger';del.textContent='Xóa';del.onclick=async function(){if(!confirm('Bạn chắc chắn muốn xóa lời nhắn này?'))return;try{await runServer('xoaLoiNhan',[adminPassword,m.row]);await loadAdmin();toast('Đã xóa lời nhắn.');}catch(e){toast(e.message);}};a.append(meta,body,foot,del);box.append(a);});}
+  async function loadAdmin(){var data=await runServer('adminGetData',[adminPassword]);roster=data.danhSach||[];allMsgs=data.loiNhan||[];adminRender();}
+  $('#text').addEventListener('input',function(){$('#counter').textContent=this.value.length+'/800';});
+  $('#to').addEventListener('change',renderRecipients);
+  $('#form').addEventListener('submit',async function(ev){ev.preventDefault();if(sending)return;var to=$('#to').value, text=$('#text').value.trim(), sign=$('#sign').value.trim();if(!to){toast('Chọn bạn muốn gửi lời nhắn tới.');return;}if(text.length<3){toast('Viết thêm vài chữ nữa nhé.');return;}sending=true;$('#send').disabled=true;try{await runServer('guiLoiNhan',[{nguoiGui:clientId,nguoiNhan:to,noiDung:text,kyTen:sign}]);$('#text').value='';$('#sign').value='';$('#counter').textContent='0/800';await loadMine();toast('Đã gửi cho '+to+'.');}catch(e){toast(e.message);}finally{sending=false;$('#send').disabled=false;}});
+  async function loadMine(){var data=await runServer('getInitialData',[clientId]);roster=data.danhSach||[];myMsgs=data.loiNhan||[];renderRecipients();renderMine();}
+  $('#tab-write').addEventListener('click',function(){setTab('write');});
+  $('#tab-admin').addEventListener('click',async function(){var pass=prompt('Nhập mật khẩu quản trị:');if(pass===null)return;adminPassword=pass;try{await loadAdmin();setTab('admin');notice('Đã đăng nhập chế độ quản lý.');}catch(e){adminPassword='';toast(e.message);}});
+  $('#save-roster').addEventListener('click',async function(){try{var names=$('#roster').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);var r=await runServer('luuDanhSach',[adminPassword,names]);roster=names;renderRecipients();toast('Đã lưu '+r.count+' tên.');}catch(e){toast(e.message);}});
+  $('#zip').addEventListener('click',async function(){if(!window.JSZip)return;try{var zip=new JSZip(), names=Array.from(new Set(allMsgs.map(function(m){return m.nguoiNhan;})));names.forEach(function(n){var rows=allMsgs.filter(function(m){return m.nguoiNhan===n;});var content='Gửi '+n+'\n\n'+rows.map(function(m){return m.noiDung+'\n\n— '+(m.kyTen||'Một bạn ẩn danh');}).join('\n\n────────────────\n\n');var slug=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,'-')||'ban';zip.file('Loi-nhan-'+slug+'.txt',content);});var blob=await zip.generateAsync({type:'blob'});var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Loi-nhan-ca-lop.zip';a.click();URL.revokeObjectURL(url);}catch(e){toast('Chưa tạo được tệp ZIP.');}});
+  (async function init(){try{await loadMine();notice('Đã kết nối Google Sheets.');}catch(e){notice(e.message);$('#send').disabled=true;}})();
 })();
 </script>
 
