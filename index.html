@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hộp thư cuối năm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --cream:#FAF7F2;--card:#FFFFFF;--ink:#1E1E1E;--muted:#5E5A52;--danger:#B3261E;
+  --yellow:#FFF1A8;--mint:#BDEFD6;--pink:#FFC8DC;--sky:#CFE6FF;
+  --bd:2px solid var(--ink);--sh:4px 4px 0 var(--ink);
+  --spring:cubic-bezier(0.34,1.56,0.64,1);
+  --f-title:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --f-ui:"Plus Jakarta Sans","Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]:not([hidden=until-found i]){display:none!important}
+body{margin:0;background-color:var(--cream);
+  background-image:radial-gradient(rgba(30,30,30,.16) 1.6px,transparent 1.8px);background-size:24px 24px;
+  animation:drift 40s linear infinite;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;
+  padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@keyframes drift{to{background-position:24px 24px}}
+.wrap{max-width:680px;margin:0 auto;display:grid;gap:20px;min-width:0}
+.stack{display:grid;gap:20px;min-width:0}
+h1{font-family:var(--f-title);font-weight:800;text-transform:uppercase;font-size:clamp(2.6rem,11vw,4.2rem);line-height:.95;letter-spacing:.015em;margin:0;text-wrap:balance}
+h2{font-family:var(--f-ui);font-size:1.1rem;line-height:1.3;letter-spacing:-.005em;margin:0;font-weight:700}
+h3{font-family:var(--f-ui);font-size:1rem;line-height:1.3;margin:0 0 4px;font-weight:700}
+p{margin:0}
+.hl{display:inline-block;background:var(--yellow);border:var(--bd);box-shadow:var(--sh);padding:0 .18em;margin-top:.1em;transform:rotate(-2deg)}
+.lead{color:var(--muted);max-width:56ch;margin-top:16px}
+.muted{color:var(--muted)}
+.fine{color:var(--muted);font-size:13px;line-height:1.6;max-width:60ch}
+
+.tabs{display:flex;gap:12px;flex-wrap:wrap}
+.tab,.btn,.chip,.person{transition:transform .35s var(--spring),box-shadow .35s var(--spring),background-color .2s}
+.tab{font-family:var(--f-ui);font-weight:700;letter-spacing:.01em;color:var(--ink);background:var(--card);border:var(--bd);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:8px 18px;min-height:44px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--yellow)}
+.tab:nth-child(2)[aria-selected="true"]{background:var(--mint)}
+
+.card{background:var(--card);border:var(--bd);border-radius:14px;box-shadow:var(--sh);padding:20px;display:grid;gap:16px;min-width:0}
+.notice{border:var(--bd);background:var(--pink);color:var(--ink);border-radius:12px;box-shadow:var(--sh);padding:12px 14px;font-weight:500}
+
+label,.lbl{font-family:var(--f-ui);font-weight:700;font-size:14px;line-height:1.4;letter-spacing:.01em;display:block;margin-bottom:6px}
+select,input[type="text"],textarea{width:100%;font-family:var(--f-body);font-weight:400;font-size:16px;line-height:1.6;color:var(--ink);background:var(--cream);border:var(--bd);border-radius:10px;padding:10px 12px;min-width:0}
+textarea{resize:vertical;min-height:130px}
+::placeholder{color:#8A857B}
+select:disabled,input:disabled,textarea:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--yellow)}
+.field-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-top:8px}
+.count,.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.chip{font-family:var(--f-body);font-weight:500;font-size:14px;line-height:1.3;color:var(--ink);border:var(--bd);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:6px 12px;min-height:36px;cursor:pointer}
+.chip:nth-child(3n+1),.person:nth-child(3n+1){background:var(--yellow)}
+.chip:nth-child(3n+2),.person:nth-child(3n+2){background:var(--mint)}
+.chip:nth-child(3n+3),.person:nth-child(3n+3){background:var(--pink)}
+.chip.on{font-weight:600;box-shadow:5px 5px 0 var(--ink)}
+.chip.on::before{content:"✓ "}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+
+.btn{font-family:var(--f-ui);font-weight:700;letter-spacing:.01em;line-height:1.3;color:var(--ink);background:var(--yellow);border:var(--bd);border-radius:12px;box-shadow:var(--sh);padding:10px 20px;min-height:44px;cursor:pointer;justify-self:start}
+#send{background:var(--mint)}
+.btn.ghost{background:var(--card)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:2px 2px 0 var(--ink)}
+.btn-link{background:none;border:0;padding:4px 0;font-family:var(--f-ui);font-weight:600;font-size:13px;color:var(--muted);text-decoration:underline;cursor:pointer}
+.btn-link.danger{color:var(--danger);font-weight:700}
+
+@media (hover:hover){
+  .tab:hover,.btn:hover:not(:disabled),.chip:hover:not(:disabled),.person:hover{transform:rotate(-1.5deg) translateY(-3px);box-shadow:6px 7px 0 var(--ink)}
+}
+.tab:active,.btn:active:not(:disabled),.chip:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+.row-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.people{display:grid;gap:14px}
+.person{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border:var(--bd);border-radius:12px;box-shadow:var(--sh)}
+.pname{flex:1 1 160px;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.pcount{min-width:2.2ch;text-align:right}
+.person .btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+.msg{border-top:2px dashed var(--ink);padding-top:14px;display:grid;gap:8px;min-width:0}
+.msg:first-of-type{border-top:0;padding-top:0}
+.msg-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.msg-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.author{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;background:var(--sky);border:var(--bd);border-radius:10px;padding:6px 10px;justify-self:start;max-width:100%;overflow-wrap:anywhere}
+.author strong{font-family:var(--f-ui);font-weight:700}
+
+#toast{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:420px;background:var(--yellow);color:var(--ink);border:var(--bd);box-shadow:var(--sh);padding:12px 16px;border-radius:12px;text-align:center;font-weight:600;z-index:20}
+@media (prefers-reduced-motion:reduce){body{animation:none}.tab,.btn,.chip,.person{transition:none}.tab:hover,.btn:hover,.chip:hover,.person:hover{transform:none}}
+</style></head><body>
+<main class="wrap">
+  <header>
+    <h1>Hộp thư <span class="hl">cuối năm</span></h1>
+    <p class="lead">Viết vài dòng thật lòng cho bất kỳ bạn nào trong lớp. Đến cuối năm, mỗi bạn nhận một tệp gồm tất cả lời nhắn dành riêng cho mình.</p>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" hidden>
+    <button class="tab" id="tab-write" role="tab" type="button" aria-selected="true">Viết lời nhắn</button>
+    <button class="tab" id="tab-admin" role="tab" type="button" aria-selected="false">Quản lý</button>
+  </nav>
+
+  <div class="notice" id="notice" role="alert" hidden></div>
+
+  <section class="stack" id="view-write">
+    <form class="card" id="form" autocomplete="off">
+      <div>
+        <label for="to">Gửi cho</label>
+        <select id="to"><option value="" disabled selected>Chọn một bạn trong lớp</option></select>
+        <div class="chips" id="chips" aria-label="Chọn nhanh người nhận"></div>
+        <div class="field-row"><span id="to-hint">Đang tải danh sách lớp…</span></div>
+      </div>
+      <div>
+        <label for="text">Lời nhắn</label>
+        <textarea id="text" maxlength="800" placeholder="Một kỷ niệm, một điều bạn ấy làm bạn nhớ, một lời cảm ơn hay lời xin lỗi muộn."></textarea>
+        <div class="field-row"><span>Viết điều bạn dám nói thẳng với bạn ấy.</span><span class="count" id="counter">0/800</span></div>
+      </div>
+      <div>
+        <label for="sign">Ký tên (không bắt buộc)</label>
+        <input type="text" id="sign" maxlength="40" placeholder="Để trống nếu muốn ẩn danh">
+      </div>
+      <button class="btn" id="send" type="submit">Gửi lời nhắn</button>
+    </form>
+
+    <section class="card" id="mine">
+      <div class="row-head"><h2>Lời nhắn bạn đã gửi</h2><span class="num" id="mine-count">0</span></div>
+      <div id="mine-list" class="stack"></div>
+    </section>
+
+    <p class="fine">Người nhận chỉ nhận lời nhắn gửi cho riêng mình. Người quản lý trang đọc được mọi lời nhắn, biết ai là người viết (kể cả khi bạn ký ẩn danh) và thời gian viết, đồng thời có thể xoá lời không phù hợp.</p>
+  </section>
+
+  <section class="stack" id="view-admin" hidden>
+    <div class="card">
+      <h2>Danh sách lớp</h2>
+      <p class="muted">Mỗi dòng một tên. Các bạn sẽ chọn người nhận từ danh sách này.</p>
+      <div>
+        <label for="roster">Tên các bạn</label>
+        <textarea id="roster" rows="8" placeholder="Nguyễn Văn An&#10;Trần Thị Bình"></textarea>
+      </div>
+      <button class="btn" id="save-roster" type="button">Lưu danh sách</button>
+    </div>
+
+    <div class="card">
+      <div class="row-head">
+        <h2>Lời nhắn theo từng bạn</h2>
+        <button class="btn small" id="zip" type="button" disabled>Tải tất cả (.zip)</button>
+      </div>
+      <p class="muted" id="summary"></p>
+      <div class="people" id="people"></div>
+    </div>
+
+    <div class="card" id="detail" hidden></div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+
+  function h(tag, attrs) {
+    var e = document.createElement(tag);
+    var a = attrs || {};
+    Object.keys(a).forEach(function (k) {
+      var v = a[k];
+      if (k === "class") e.className = v;
+      else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, "");
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kid = arguments[i];
+      if (kid == null || kid === false) continue;
+      e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return e;
+  }
+
+  var db = null, user = null, downloads = null;
+  var myId = null, isAdmin = false, canWrite = true;
+  var roster = [], rosterLoaded = false;
+  var myMsgs = {};
+  var allDocs = [], adminLoaded = false;
+  var names = {};
+  var selected = null, pendingDel = null, pendingTimer = null, sending = false;
+
+  function toast(msg) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+  function notice(msg) {
+    var n = $("#notice");
+    if (!msg) { n.hidden = true; return; }
+    n.textContent = msg;
+    n.hidden = false;
+  }
+  function lockForm() {
+    ["to", "text", "sign", "send"].forEach(function (id) { $("#" + id).disabled = true; });
+  }
+  function setTab(t) {
+    var admin = t === "admin";
+    $("#view-write").hidden = admin;
+    $("#view-admin").hidden = !admin;
+    $("#tab-write").setAttribute("aria-selected", String(!admin));
+    $("#tab-admin").setAttribute("aria-selected", String(admin));
+  }
+
+  /* ---------- người nhận ---------- */
+  function renderRecipients() {
+    var sel = $("#to");
+    var keep = sel.value;
+    sel.replaceChildren(h("option", { value: "", disabled: true, selected: true }, "Chọn một bạn trong lớp"));
+    roster.forEach(function (n) { sel.append(h("option", { value: n }, n)); });
+    if (keep && roster.indexOf(keep) >= 0) sel.value = keep;
+    var chips = $("#chips");
+    chips.replaceChildren();
+    roster.forEach(function (n) {
+      var on = sel.value === n;
+      chips.append(h("button", { type: "button", class: "chip" + (on ? " on" : ""), "aria-pressed": String(on), disabled: !db || !canWrite,
+        onclick: function () { sel.value = n; renderRecipients(); } }, n));
+    });
+    var hint = $("#to-hint");
+    if (!rosterLoaded) hint.textContent = "Đang tải danh sách lớp…";
+    else if (!roster.length) hint.textContent = isAdmin
+      ? "Chưa có danh sách lớp. Mở tab Quản lý để nhập tên các bạn."
+      : "Danh sách lớp chưa được nhập. Nhờ người quản lý trang thêm tên các bạn.";
+    else hint.textContent = roster.length + " bạn trong lớp";
+  }
+
+  /* ---------- lời nhắn của tôi / thẻ lời nhắn ---------- */
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString("vi-VN") + " lúc " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  }
+  function msgItem(uid, id, m, showTo, showAuthor) {
+    var key = uid + "/" + id;
+    var pending = pendingDel === key;
+    return h("article", { class: "msg" },
+      showAuthor && h("div", { class: "author" },
+        h("span", null, "Người viết:"), h("strong", null, names[uid] || "Chưa rõ tên"), h("span", { class: "muted" }, "· " + fmtTime(m.ts))),
+      h("div", { class: "msg-meta" },
+        showTo ? h("strong", null, "Gửi " + m.to) : h("span", null, ""),
+        h("span", { class: "muted" }, new Date(m.ts).toLocaleDateString("vi-VN"))),
+      h("p", { class: "msg-text" }, m.text),
+      h("div", { class: "msg-foot" },
+        h("span", { class: "muted" }, "— " + (m.name ? "Ký tên: " + m.name : "Ký ẩn danh")),
+        h("button", { type: "button", class: "btn-link" + (pending ? " danger" : ""), onclick: function () { askDelete(uid, id); } },
+          pending ? "Bấm lần nữa để xoá" : "Xoá")));
+  }
+
+  function renderMine() {
+    var box = $("#mine-list");
+    box.replaceChildren();
+    var items = Object.keys(myMsgs).map(function (id) { return [id, myMsgs[id]]; })
+      .filter(function (p) { return p[1] && p[1].text; })
+      .sort(function (a, b) { return b[1].ts - a[1].ts; });
+    $("#mine-count").textContent = items.length;
+    if (!items.length) { box.append(h("p", { class: "muted" }, "Bạn chưa gửi lời nhắn nào.")); return; }
+    items.forEach(function (p) { box.append(msgItem(myId, p[0], p[1], true)); });
+  }
+
+  async function askDelete(uid, id) {
+    var key = uid + "/" + id;
+    if (pendingDel !== key) {
+      pendingDel = key;
+      clearTimeout(pendingTimer);
+      pendingTimer = setTimeout(function () { pendingDel = null; renderAll(); }, 4000);
+      renderAll();
+      return;
+    }
+    pendingDel = null;
+    clearTimeout(pendingTimer);
+    var src = uid === myId ? myMsgs : (allDocs.filter(function (d) { return d.uid === uid; })[0] || {}).msgs;
+    if (!src) return;
+    var next = Object.assign({}, src);
+    delete next[id];
+    try {
+      await db.doc("entries/" + uid).set({ msgs: next });
+      if (uid === myId) myMsgs = next;
+      toast("Đã xoá.");
+    } catch (e) {
+      toast("Chưa xoá được, thử lại sau một lát.");
+    }
+    renderAll();
+  }
+
+  /* ---------- gửi ---------- */
+  function updateCount() { $("#counter").textContent = $("#text").value.length + "/800"; }
+  $("#text").addEventListener("input", updateCount);
+  $("#to").addEventListener("change", renderRecipients);
+
+  $("#form").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    if (sending || !db || !myId || !canWrite) return;
+    var to = $("#to").value;
+    var text = $("#text").value.trim();
+    var name = $("#sign").value.trim().slice(0, 40);
+    if (!to) { toast("Chọn bạn muốn gửi lời nhắn tới."); return; }
+    if (text.length < 3) { toast("Viết thêm vài chữ nữa nhé."); return; }
+    sending = true;
+    $("#send").disabled = true;
+    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    var entry = {}; entry[id] = { to: to, text: text, name: name, ts: Date.now() };
+    var next = Object.assign({}, myMsgs, entry);
+    try {
+      await db.doc("entries/" + myId).set({ msgs: next });
+      myMsgs = next;
+      $("#text").value = "";
+      updateCount();
+      toast("Đã gửi cho " + to + ".");
+      renderMine();
+    } catch (e) {
+      toast(e && e.code === "invalid_argument"
+        ? "Không gửi được. Có thể bạn đã gửi quá nhiều lời nhắn."
+        : "Chưa gửi được, thử lại sau một lát.");
+    } finally {
+      sending = false;
+      $("#send").disabled = !canWrite;
+    }
+  });
+
+  /* ---------- quản lý ---------- */
+  function collect(name) {
+    var out = [];
+    allDocs.forEach(function (d) {
+      Object.keys(d.msgs).forEach(function (id) {
+        var m = d.msgs[id];
+        if (m && m.to === name) out.push({ uid: d.uid, id: id, m: m });
+      });
+    });
+    out.sort(function (a, b) { return a.m.ts - b.m.ts; });
+    return out;
+  }
+
+  function buildText(name) {
+    var items = collect(name);
+    var year = new Date().getFullYear();
+    var sep = "\n\n────────────────\n\n";
+    return "Gửi " + name + ",\n\nĐây là " + items.length + " lời nhắn các bạn trong lớp viết cho bạn vào cuối năm " + year + "." + sep +
+      items.map(function (it) { return it.m.text + "\n\n— " + (it.m.name || "Một bạn ẩn danh"); }).join(sep) + "\n";
+  }
+
+  function fileNameFor(name) {
+    var slug = name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+      .replace(/[^A-Za-z0-9 _.-]/g, "").trim().replace(/\s+/g, "-");
+    return "Loi-nhan-" + (slug || "ban") + ".txt";
+  }
+
+  async function saveFile(filename, data) {
+    if (!downloads) { toast("Trình xem này chưa hỗ trợ tải tệp."); return; }
+    try { await downloads.save({ filename: filename, data: data }); }
+    catch (e) {
+      if (e && e.code === "declined") return;
+      toast("Chưa tải được tệp (" + ((e && e.code) || "lỗi") + ").");
+    }
+  }
+
+  function peopleWithCounts() {
+    var counts = {};
+    var total = 0;
+    allDocs.forEach(function (d) {
+      Object.keys(d.msgs).forEach(function (id) {
+        var m = d.msgs[id];
+        if (m && m.to) { counts[m.to] = (counts[m.to] || 0) + 1; total++; }
+      });
+    });
+    var names = roster.slice();
+    var extras = {};
+    Object.keys(counts).forEach(function (n) { if (names.indexOf(n) < 0) { names.push(n); extras[n] = true; } });
+    return { counts: counts, total: total, names: names, extras: extras };
+  }
+
+  function renderAdmin() {
+    if (!isAdmin) return;
+    var wrap = $("#people");
+    wrap.replaceChildren();
+    if (!adminLoaded) {
+      wrap.append(h("p", { class: "muted" }, "Đang tải lời nhắn…"));
+      $("#summary").textContent = "";
+      $("#zip").disabled = true;
+      return;
+    }
+    var info = peopleWithCounts();
+    var withMsgs = info.names.filter(function (n) { return info.counts[n]; });
+    $("#summary").textContent = info.total + " lời nhắn · " + withMsgs.length + "/" + info.names.length + " bạn đã có lời nhắn. Cuối năm, bấm Tải tất cả để nhận một tệp cho mỗi bạn.";
+    $("#zip").disabled = !withMsgs.length || !window.JSZip;
+    if (!info.names.length) { wrap.append(h("p", { class: "muted" }, "Nhập danh sách lớp ở trên để bắt đầu.")); }
+    info.names.forEach(function (name) {
+      var n = info.counts[name] || 0;
+      wrap.append(h("div", { class: "person" },
+        h("span", { class: "pname" }, name + (info.extras[name] ? " (ngoài danh sách)" : "")),
+        h("span", { class: "pcount num" }, n),
+        h("span", { class: "btn-group" },
+          h("button", { type: "button", class: "btn ghost small", disabled: !n, onclick: function () { selected = name; renderDetail(); } }, "Xem"),
+          h("button", { type: "button", class: "btn ghost small", disabled: !n, onclick: function () { saveFile(fileNameFor(name), "﻿" + buildText(name)); } }, "Tải .txt"))));
+    });
+    renderDetail();
+  }
+
+  function renderDetail() {
+    var box = $("#detail");
+    box.replaceChildren();
+    if (!selected) { box.hidden = true; return; }
+    box.hidden = false;
+    var items = collect(selected);
+    box.append(h("h3", null, "Gửi " + selected + " (" + items.length + ")"));
+    if (!items.length) box.append(h("p", { class: "muted" }, "Chưa có lời nhắn nào."));
+    items.forEach(function (it) { box.append(msgItem(it.uid, it.id, it.m, false, true)); });
+  }
+
+  async function loadNames() {
+    if (!user || !isAdmin) return;
+    var ids = allDocs.map(function (d) { return d.uid; }).filter(function (u) { return !(u in names); });
+    if (!ids.length) return;
+    ids.forEach(function (u) { names[u] = ""; });
+    try {
+      var ps = await user.profiles(ids);
+      ids.forEach(function (u) { names[u] = (ps && ps[u] && ps[u].name) || ""; });
+    } catch (e) { /* giữ "Chưa rõ tên" */ }
+    renderAll();
+  }
+  function renderAll() { renderMine(); renderAdmin(); }
+
+  $("#save-roster").addEventListener("click", async function () {
+    var seen = {};
+    var names = $("#roster").value.split("\n").map(function (s) { return s.trim().slice(0, 60); })
+      .filter(function (s) { if (!s || seen[s]) return false; seen[s] = true; return true; });
+    try {
+      await db.doc("config/roster").set({ names: names });
+      toast("Đã lưu " + names.length + " tên.");
+    } catch (e) {
+      toast("Chưa lưu được danh sách, thử lại sau một lát.");
+    }
+  });
+
+  $("#zip").addEventListener("click", async function () {
+    if (!window.JSZip) return;
+    var info = peopleWithCounts();
+    var zip = new JSZip();
+    var used = {};
+    info.names.filter(function (n) { return info.counts[n]; }).forEach(function (name) {
+      var fn = fileNameFor(name);
+      var k = 2;
+      while (used[fn]) { fn = fileNameFor(name).replace(/\.txt$/, "-" + k + ".txt"); k++; }
+      used[fn] = true;
+      zip.file(fn, "﻿" + buildText(name));
+    });
+    try {
+      var blob = await zip.generateAsync({ type: "blob" });
+      await saveFile("Loi-nhan-ca-lop.zip", blob);
+    } catch (e) {
+      toast("Chưa tạo được tệp zip.");
+    }
+  });
+
+  $("#tab-write").addEventListener("click", function () { setTab("write"); });
+  $("#tab-admin").addEventListener("click", function () { setTab("admin"); });
+
+  /* ---------- khởi động ---------- */
+  renderMine();
+  (async function init() {
+    var api = window.claude;
+    if (!api || !api.use) {
+      notice("Trang này cần mở trong Claude để lưu lời nhắn.");
+      lockForm();
+      return;
+    }
+    user = await api.use("user");
+    db = await api.use("db");
+    downloads = await api.use("downloads");
+    if (!db) {
+      notice("Bạn cần đăng nhập Claude để viết và lưu lời nhắn.");
+      lockForm();
+      return;
+    }
+    myId = user ? await user.id() : null;
+    isAdmin = user ? await user.canEdit() : false;
+    var cw = user ? await user.can("data.write") : null;
+    if (cw === false) canWrite = false;
+    if (!myId) canWrite = false;
+    if (!canWrite) {
+      notice("Bạn đang ở chế độ chỉ xem nên chưa viết được. Nhờ chủ trang cấp quyền Contributor (Người đóng góp) cho bạn.");
+      lockForm();
+    }
+    if (isAdmin) $("#tabs").hidden = false;
+
+    setTimeout(function () {
+      if (!rosterLoaded) $("#to-hint").textContent = "Chưa kết nối được. Danh sách có thể chưa mới nhất.";
+    }, 10000);
+
+    db.doc("config/roster").onSnapshot(function (s) {
+      var d = s.exists ? (s.data() || {}) : {};
+      roster = Array.isArray(d.names) ? d.names.filter(function (n) { return typeof n === "string"; }) : [];
+      if (!s.metadata.fromCache) rosterLoaded = true;
+      renderRecipients();
+      if (isAdmin) {
+        var ta = $("#roster");
+        if (document.activeElement !== ta) ta.value = roster.join("\n");
+        renderAdmin();
+      }
+    }, function () { notice("Không tải được danh sách lớp. Tải lại trang để thử lại."); });
+
+    if (isAdmin) {
+      db.collection("entries").onSnapshot(function (snap) {
+        allDocs = snap.docs.map(function (d) { return { uid: d.id, msgs: (d.data() || {}).msgs || {} }; });
+        adminLoaded = true;
+        var mine = allDocs.filter(function (d) { return d.uid === myId; })[0];
+        if (mine) myMsgs = mine.msgs;
+        renderAll();
+        loadNames();
+      }, function () { notice("Không tải được lời nhắn. Tải lại trang để thử lại."); });
+    } else if (myId) {
+      try {
+        var s = await db.doc("entries/" + myId).get();
+        if (s.exists) myMsgs = (s.data() || {}).msgs || {};
+        renderMine();
+      } catch (e) { /* hiển thị danh sách trống */ }
+    }
+  })();
+})();
+</script>
+
+</body></html>
